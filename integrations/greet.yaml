@@ -6,6 +6,7 @@ instructions: |
 parameters:
   - {name: target, title: Target, scope: instance, kind: string, required: true, max_length: 80}
   - {name: mode, title: Mode, scope: instance, kind: enum, values: [friendly, formal], default: friendly}
+  - {name: greeting, title: Greeting, scope: instance, kind: string, default: Hello, max_length: 80}
 credentials:
   - name: token
     title: Fixture token

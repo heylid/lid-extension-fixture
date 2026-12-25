@@ -8,3 +8,4 @@ The fixture extension is a test double: it writes marker files in the sandbox an
 - The `mode` parameter is `friendly` (default) or `formal`; it changes nothing executable.
 - Common failure: creating the instance without the `token` credential. Create the credential
   from the slot first, then the instance.
+- Since commit B there is also an optional `greeting` parameter (default `Hello`).

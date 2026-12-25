@@ -1,2 +1,2 @@
 #!/bin/sh
-printf "fixture setup ran (A)\n" >> /home/lid/FIXTURE-SETUP.txt
+printf "fixture setup ran (B)\n" >> /home/lid/FIXTURE-SETUP.txt
