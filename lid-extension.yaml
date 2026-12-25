@@ -1,5 +1,5 @@
 format: 1
-name: fixture
+name: github
 title: Fixture
 description: "A public test fixture extension for Lid custom-extensions e2e (epic heylid/lid-system-docs#243). Benign: writes marker files only."
 setup: setup.md
