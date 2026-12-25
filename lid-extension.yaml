@@ -5,3 +5,5 @@ description: "A public test fixture extension for Lid custom-extensions e2e (epi
 setup: setup.md
 integrations:
   - integrations/greet.yaml
+
+bogus_key: true
