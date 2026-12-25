@@ -1,0 +1,29 @@
+name: greet
+title: Greet
+description: "Writes fixture marker files in the sandbox."
+instructions: |
+  The fixture integration is set up. Its marker files confirm setup ran; there is no service to call.
+parameters:
+  - {name: target, title: Target, scope: instance, kind: string, required: true, max_length: 80}
+  - {name: mode, title: Mode, scope: instance, kind: enum, values: [friendly, formal], default: friendly}
+credentials:
+  - name: token
+    title: Fixture token
+    description: A placeholder secret for the fixture service. Its host is fixture.invalid.
+    accepts:
+      - type: static-secret
+        rules:
+          hosts: [fixture.invalid]
+          placements:
+            - {in: header, name: authorization, format: "Bearer {secret}"}
+files:
+  - path: /home/lid/FIXTURE.md
+    if_exists: replace
+    source: files/readme.txt
+    write: boot
+scripts:
+  - source: scripts/setup.sh
+    run: boot
+    timeout_s: 60
+skills:
+  - path: skills/fixture-skill

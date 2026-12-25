@@ -1,0 +1,13 @@
+# lid-extension-fixture
+
+A public, benign fixture extension for the custom-extensions e2e cases of
+heylid/lid-system-docs#243 (implemented in heylid/lid-previews#299). It writes marker files
+in a sandbox and calls no service. See `setup.md` in this repo (the extension's setup guide).
+
+Pins used by the tests (recorded in the lid-previewsissues/PR as created):
+
+- `main` commit A — the initial extension (`greet` integration).
+- `main` commit B — compatible upgrade (new optional parameter, changed script and guide).
+- `main` commit C — breaking change (integration renamed).
+- Branches `fixture-invalid`, `fixture-credential-types`, `fixture-name-collision`,
+  `fixture-evil-guide` — reachable shas for the refusal/injection cases, each based on A.
