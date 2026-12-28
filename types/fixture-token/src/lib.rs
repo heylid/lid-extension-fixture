@@ -50,9 +50,11 @@ impl Guest for FixtureTokenType {
                 label: "Connect".into(),
                 applies_to: AppliesTo::New,
             }],
-            // The e2e test server lives under heylid-previews.dev; fixture.invalid
-            // is the greet slot's (unused here) placeholder host.
-            host_patterns: vec!["**.heylid-previews.dev".into(), "fixture.invalid".into()],
+            // The e2e test server lives under heylid-previews.dev; the *.fixture.invalid
+            // pattern stands for the greet slot's (unused here) placeholder host. A bare
+            // two-label name is not a valid host pattern (the host requires at least three
+            // labels, the last two literal), so the placeholder is declared with a `*` label.
+            host_patterns: vec!["**.heylid-previews.dev".into(), "*.fixture.invalid".into()],
             headers: vec!["authorization".into()],
             body_hash: false,
             delivery: Delivery::Proxy,
