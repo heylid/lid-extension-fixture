@@ -1,0 +1,24 @@
+# Fixture Lid credential type (WIT 0.3.0), built like lid-credentials' built-in
+# test types: a cdylib for wasm32-unknown-unknown, made a component by build.sh
+# with `wasm-tools component new` (a wasip2 build imports wasi:cli/io/clocks,
+# which the type host refuses).
+[package]
+name = "lid-fixture-token"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen = { version = "=0.64.0", default-features = false, features = ["macros", "realloc"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[workspace]
