@@ -1,7 +1,7 @@
 //! The fixture Lid credential type (WIT 0.3.0, epic heylid/lid-system-docs#262):
 //! one secret field (`token`). `connect` validates the `fx-` prefix and stores
 //! the token; `apply` sets the `authorization` header to
-//! `fixture-token:v2:<token>`.
+//! `fixture-token:v1:<token>` (the `type-v2` branch/source returns `v2`).
 //! Keep results small (well under 1 MiB lifted per call) and never log
 //! credential material.
 
@@ -106,7 +106,7 @@ impl Guest for FixtureTokenType {
         if !token.starts_with("fx-") {
             return Err("token must start with fx-".into());
         }
-        Ok(vec![("authorization".into(), format!("fixture-token:v2:{token}"))])
+        Ok(vec![("authorization".into(), format!("fixture-token:v1:{token}"))])
     }
 
     fn operation(_current: Stored, name: String, _input: Vec<(String, String)>) -> Result<OpResult, StepError> {
