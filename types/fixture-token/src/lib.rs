@@ -12,8 +12,7 @@ wit_bindgen::generate!({
 
 use lid::credential_type::host;
 use lid::credential_type::types::{
-    AppliesTo, CommandDef, Delivery, ErrorKind, Field, FieldKind, OnResponseResult, OperationSpec, StepError,
-    TypeMetadata,
+    AppliesTo, CommandDef, Delivery, ErrorKind, Field, FieldKind,
 };
 
 struct FixtureTokenType;
