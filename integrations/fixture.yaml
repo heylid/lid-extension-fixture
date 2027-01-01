@@ -6,7 +6,7 @@ instructions: |
   provider host `fixture.invalid` (mapped to the preview fake provider by the
   preview upstream override) and, for `channel_status`, the registered
   `lid.channel.lookup` capability. The `provider` credential slot is provided
-  by Lid (`fixture_provider` platform credential); there is no token to enter
+  by Lid (platform credential); there is no token to enter
   for it. The `api_token` slot is a placeholder static secret for
   `fixture.invalid` used by `workspace_lookup`.
 parameters: []
