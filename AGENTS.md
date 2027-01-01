@@ -11,7 +11,7 @@ the epic branch use `Refs #296`-style references, no closing keywords.
 - `lid-extension.yaml`: the manifest listing both integrations.
 - `integrations/greet.yaml`: marker-file fixture (unchanged by #296).
 - `integrations/fixture.yaml`: hosted-tools integration — global
-  `provider` slot (`platform_credential_slug: fixture-provider`) and user
+  `provider` slot (`platform_credential_slug: fixture_provider`) and user
   `api_token` slot, three `tools:` declarations. Integration name
   `fixture` == component slug == bridge path segment; never rename one
   without the others.

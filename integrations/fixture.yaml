@@ -6,13 +6,13 @@ instructions: |
   provider host `fixture.invalid` (mapped to the preview fake provider by the
   preview upstream override) and, for `channel_status`, the registered
   `lid.channel.lookup` capability. The `provider` credential slot is provided
-  by Lid (`fixture-provider` platform credential); there is no token to enter
+  by Lid (`fixture_provider` platform credential); there is no token to enter
   for it. The `api_token` slot is a placeholder static secret for
   `fixture.invalid` used by `workspace_lookup`.
 parameters: []
 credentials:
   # Global slot (TW6/TW12): the platform credential the preview provisions
-  # under the system principal for slug `fixture-provider` (see docs/hosted-tools.md).
+  # under the system principal for slug `fixture_provider` (see docs/hosted-tools.md).
   # Its secret is used host-side only, in the `bot{secret}` path segment of
   # provider_status/channel_status (TW4/G14). Manifest placements are refused
   # for path placement by lid-profiles, so this slot declares hosts only; the
@@ -22,7 +22,7 @@ credentials:
     title: Fixture provider (provided by Lid)
     description: A Lid-held platform credential for the fake provider. Shown as provided by Lid; never entered or read by users.
     secret_source: global
-    platform_credential_slug: fixture-provider
+    platform_credential_slug: fixture_provider
     accepts:
       - type: static-secret
         rules:
