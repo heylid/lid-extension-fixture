@@ -1,0 +1,4 @@
+/target
+# Test-only crate pinned by git rev in Cargo.toml; its lock (lid-extensions'
+# whole dep tree) is regenerated on a test machine, not committed.
+/Cargo.lock

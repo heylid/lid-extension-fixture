@@ -1,0 +1,25 @@
+name: fixture
+title: Fixture hooks
+description: "Fixture provider integration proving Lid hooks components (epic heylid/lid-system-docs#230): a fake provider API, hub challenge and HMAC deliveries. Benign test double like the greet integration; in previews its provider base URL points at the preview test server."
+instructions: |
+  The fixture hooks integration is a test double for Lid's hooks integrations.
+  Its event types are fixture.hub_challenged (a verified hub-style GET
+  handshake) and fixture.message (deliveries transformed by the fixture hooks
+  component). It calls only the fake provider at provider_base_url, which
+  defaults to https://fixture.invalid and in previews is the preview test
+  server. Install/Retry/Uninstall/Refresh on the instance register, check and
+  remove the webhook at that fake provider; a manual endpoint works too (see
+  the hooks guide).
+parameters:
+  - {name: provider_base_url, title: Provider base URL, scope: instance, kind: string, default: "https://fixture.invalid", max_length: 500, pattern: "^https?://[A-Za-z0-9.-]+(:[0-9]+)?$"}
+  - {name: target, title: Target, scope: instance, kind: string, default: default, max_length: 80}
+credentials:
+  - name: token
+    title: Fixture token
+    description: A placeholder secret for the fake fixture provider API. Its host is fixture.invalid; in previews the credential is created for the test server's host. The host applies it as a Bearer token host-side when the component registers a webhook; the component never sees it.
+    accepts:
+      - type: static-secret
+        rules:
+          hosts: [fixture.invalid]
+          placements:
+            - {in: header, name: authorization, format: "Bearer {secret}"}

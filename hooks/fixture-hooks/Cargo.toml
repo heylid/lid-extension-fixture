@@ -1,0 +1,26 @@
+# Fixture credential-type-style crate config for the hooks component.
+# Built like types/fixture-token on the type-valid branch: a cdylib for
+# wasm32-unknown-unknown, made a component by build.sh with
+# `wasm-tools component new` (a wasip2 build imports wasi:cli/io/clocks,
+# which the hooks host in lid-extensions refuses).
+[package]
+name = "lid-fixture-hooks"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen = { version = "=0.64.0", default-features = false, features = ["macros", "realloc"] }
+serde_json = "=1.0.154"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[workspace]
