@@ -1,0 +1,78 @@
+# Fixture hooks declaration (epic heylid/lid-system-docs#230, IN1-IN9;
+# sub-issue heylid/lid-extension-fixture#1). One hooks file declares one
+# integration (must match an integration in this extension) and its event
+# types. Spellings follow IN1 literally; lid-profiles' epic-230 ingest is
+# the validator that will pin them, so expect a follow-up tweak there if it
+# settles different key names.
+integration: fixture
+
+# IN6, guest form: the fixture scheme is proved by the component's own ops,
+# not by a host fast-path. `verify` checks `x-fixture-signature: sha256=<hex
+# HMAC-SHA256 of the raw body>` through the hmac-verify hostcall, and
+# `verify_challenge` compares a hub-style verify token through secret-equal.
+# The signing secret is the per-registration Lid-generated secret (sent to
+# the fake provider at register time through the host-substituted
+# {{lid:generated-secret}} marker, shown once to the user); the hub verify
+# token is a separate generated value ({{lid:verify-token}} marker).
+signature:
+  scheme: guest
+  secret_source: lid_generated
+
+# IN8: one hooks wasm component per integration, shipped in this repo and
+# built by Lid's build worker in the custom sandbox-build form (the custom
+# credential_types form of epic 262). The component slug is the component's
+# own metadata slug.
+component:
+  name: fixture-hooks
+  build: hooks/fixture-hooks/build.sh
+  output: hooks/fixture-hooks/dist/hooks.wasm
+  version: "1.0.0"
+
+# IN9: component mode (auto) - the component's register/unregister create
+# and remove the webhook at the fake provider, using the `token` credential
+# slot (applied host-side; target hosts are allowlisted by the slot rules).
+# No `targets` declaration: the singleton default, one registration per
+# instance. Manual endpoints are also supported by the platform (IN9): a
+# user-created endpoint row stays pending until a verified delivery or
+# handshake, which is how previews exercise manual mode against the same
+# types. `list_targets` is still implemented (it lists the fake provider's
+# targets) even though the singleton default needs no picker.
+registration:
+  mode: component
+  credential_slot: token
+
+guide: hooks/fixture-guide.md
+
+types:
+  # Direct: fired by Lid after a verified hub-style GET handshake
+  # (verify_challenge) on the receiver URL - no transform runs.
+  - name: fixture.hub_challenged
+    title: Hub challenged
+    description: "A hub-style subscription handshake (GET with hub.mode, hub.verify_token and hub.challenge) whose verify token matched the registration's verify token. The challenge value is echoed back to the provider by Lid."
+    schema:
+      type: object
+      properties:
+        challenge: {type: string, title: Challenge, description: "The hub.challenge value from the handshake query, to echo back to the provider."}
+        mode: {type: string, title: Mode, description: "The hub.mode value from the handshake query (for example subscribe)."}
+        delivery_id: {type: string, title: Delivery ID, description: "Lid's delivery id for the handshake request, when recorded."}
+      required: [challenge]
+    delivery:
+      mode: direct
+
+  # Wasm: the component's pure `transform` op converts each native delivery
+  # into one or more fixture.message events (fan-out).
+  - name: fixture.message
+    title: Fixture message
+    description: "A message delivered by the fake fixture provider. One delivery may fan out into several messages."
+    schema:
+      type: object
+      properties:
+        id: {type: string, title: Message ID, description: "The provider's id for the message, when it sends one."}
+        channel: {type: string, title: Channel, description: "The channel or target the message was sent to (default target when absent)."}
+        text: {type: string, title: Text, description: "The message text."}
+        sender: {type: string, title: Sender, description: "The message sender, when the provider sends one."}
+        delivery_id: {type: string, title: Delivery ID, description: "Lid's delivery id for the source delivery this event came from."}
+        received_at: {type: string, title: Received at, description: "When Lid received the source delivery (RFC 3339), or the provider timestamp when it sends one."}
+      required: [text]
+    delivery:
+      mode: wasm

@@ -5,3 +5,6 @@ description: "A public test fixture extension for Lid custom-extensions e2e (epi
 setup: setup.md
 integrations:
   - integrations/greet.yaml
+  - integrations/fixture.yaml
+hooks:
+  - hooks/fixture.yaml
