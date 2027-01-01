@@ -1,0 +1,48 @@
+package lid:tool-component@0.1.0;
+
+/// The host functions a tool component may call. `#291` carried `log` only;
+/// `#292` extends the interface additively with the `http-request` callback
+/// (TW4) and `lid-call` capability dispatch (TW3/TW5). Secrets never cross
+/// this interface, and a guest never receives a secret.
+interface host {
+    /// One outbound HTTP request to an allowlisted host, performed by the
+    /// host (the guest never dials). Method is one of GET, POST, PUT,
+    /// PATCH, DELETE, HEAD (R1). The literal marker `{secret}` may appear
+    /// in header values and in the URL path only; the host substitutes the
+    /// bound credential's secret there just before send and refuses markers
+    /// anywhere else (query, fragment, body, header names, userinfo)
+    /// rather than sending them literally.
+    http-request: func(method: string, url: string, headers: list<tuple<string, string>>, body: list<u8>) -> result<tuple<u16, list<tuple<string, string>>, list<u8>>, string>;
+
+    /// A platform capability call (`lid.channel.link`,
+    /// `lid.channel.lookup`). `arguments` is JSON text validated host-side
+    /// against the capability's schema; the host dispatches with its own
+    /// held context attached, never a guest-supplied one. The ok payload
+    /// is the service's JSON result text.
+    lid-call: func(capability: string, arguments: string) -> result<string, string>;
+
+    /// Log one line (host-capped and redacted; never part of the result).
+    log: func(line: string);
+}
+
+world tool-component {
+    import host;
+
+    /// One JSON-in/JSON-out entry point, declared for the contract in #291;
+    /// execution lands in #292. `tool` is the declared tool's name;
+    /// `arguments` is JSON text (the tool's arguments object, validated
+    /// host-side against its `input_schema` before the call); `context` is
+    /// JSON text (a copy of the host-held invocation context — the host's
+    /// own struct, never guest- or model-supplied, is authoritative for
+    /// every hostcall). The `ok` result and the error are JSON text.
+    export invoke: func(tool: string, arguments: string, context: string) -> result<string, string>;
+    /// JSON text: `{"slug": string, "tools": [{"name": string,
+    /// "description": string, "input_schema": object,
+    /// "output_schema"?: object, "credential_slot"?: string}]}`.
+    /// `input_schema`/`output_schema` are JSON-Schema object schemas.
+    /// `credential_slot` names the credential slot the tool needs, when it
+    /// needs a credential; it never carries an id or a secret. Captured and
+    /// validated at registration/seed time (#291); the bridge serves
+    /// `tools/list` from it (#293).
+    export metadata: func() -> string;
+}
