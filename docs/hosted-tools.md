@@ -14,7 +14,7 @@ against, and the guest-code evidence #287's checklist requires.
 | Bridge path (`POST /extension-tools/<integration>/mcp`, #293) | `fixture` |
 | Component crate directory (manifest `component:`) | `tool-components/fixture` |
 | Release asset (pin `type` + `-<version>.wasm`) | `fixture-0.1.0.wasm` |
-| Platform credential slug (global slot) | `fixture-provider` |
+| Platform credential slug (global slot) | `fixture_provider` |
 
 `fixture` is this repository's existing extension name. The older
 `greet2` integration stays a sandbox-marker fixture; hosted tools get
@@ -27,13 +27,13 @@ so `fixture` must stay unique to this repo.
 
 | Slot | `secret_source` | Accepts | Purpose |
 |---|---|---|---|
-| `provider` | `global`, `platform_credential_slug: fixture-provider` | `static-secret`, hosts `[fixture.invalid]` (no placements: lid-profiles refuses path placements in a manifest, and tool path markers are TW4 host substitutions, not credential placements) | Lid-held platform credential the preview provisions under the system principal for slug `fixture-provider`. Secret is token-shaped with no URL-structural characters (`/ ? # @ %`, whitespace/control) or the engine's path rule refuses it (R3). |
+| `provider` | `global`, `platform_credential_slug: fixture_provider` | `static-secret`, hosts `[fixture.invalid]` (no placements: lid-profiles refuses path placements in a manifest, and tool path markers are TW4 host substitutions, not credential placements) | Lid-held platform credential the preview provisions under the system principal for slug `fixture_provider`. Secret is token-shaped with no URL-structural characters (`/ ? # @ %`, whitespace/control) or the engine's path rule refuses it (R3). |
 | `api_token` | user (absent) | `static-secret`, hosts `[fixture.invalid]`, placement `Authorization: Bearer {secret}` | Caller-supplied placeholder secret for `workspace_lookup`. |
 
 Slot-fit (lid-profiles #289): a credential fits a slot when its type is
 accepted and its hosts include the slot's hosts and its placements cover
 the slot's placements. So the preview platform credential for
-`fixture-provider` must be a `static-secret` covering host
+`fixture_provider` must be a `static-secret` covering host
 `fixture.invalid`; a user credential for `api_token` must cover that host
 and the `authorization` header placement. The tools call only
 `fixture.invalid`, which the preview maps to its fake provider through

@@ -19,7 +19,7 @@ Branch `epic-285-wasmtools` adds a second integration, `fixture`
 Rust wasm component in `tool-components/fixture/` against the vendored
 `lid:tool-component@0.1.0` WIT (`wit/`). It is the reference builtin #297's
 preview e2e calls: a global-slot `provider_status` tool (platform
-credential slug `fixture-provider`, `bot{secret}` path marker), a
+credential slug `fixture_provider`, `bot{secret}` path marker), a
 user-slot `workspace_lookup` tool (validated segment + `Authorization`
 header marker), and a `channel_status` tool sequencing
 `lid.channel.lookup` before the provider call.
