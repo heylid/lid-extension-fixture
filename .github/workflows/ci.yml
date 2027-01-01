@@ -35,8 +35,6 @@ jobs:
 
       - name: Vendored WIT matches lid-extensions
         run: scripts/check-wit.sh epic-285-wasmtools
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build the component
         run: scripts/build.sh
