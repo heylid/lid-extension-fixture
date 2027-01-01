@@ -1,0 +1,105 @@
+name: fixture
+title: Fixture hosted tools
+description: "Reference hosted-tool fixture for epic heylid/lid-system-docs#285: calls a fake provider with a Lid-provided platform credential and with a user credential, and sequences a lid.channel.lookup before a provider call."
+instructions: |
+  The fixture hosted-tools integration is set up. Its tools call only the fake
+  provider host `fixture.invalid` (mapped to the preview fake provider by the
+  preview upstream override) and, for `channel_status`, the registered
+  `lid.channel.lookup` capability. The `provider` credential slot is provided
+  by Lid (platform credential); there is no token to enter
+  for it. The `api_token` slot is a placeholder static secret for
+  `fixture.invalid` used by `workspace_lookup`.
+parameters: []
+credentials:
+  # Global slot (TW6/TW12): the platform credential the preview provisions
+  # under the system principal for slug `fixture_provider` (see docs/hosted-tools.md).
+  # Its secret is used host-side only, in the `bot{secret}` path segment of
+  # provider_status/channel_status (TW4/G14). Manifest placements are refused
+  # for path placement by lid-profiles, so this slot declares hosts only; the
+  # preview platform credential must cover exactly these hosts (profiles
+  # slot-fit: credential hosts must include the slot's hosts).
+  - name: provider
+    title: Fixture provider (provided by Lid)
+    description: A Lid-held platform credential for the fake provider. Shown as provided by Lid; never entered or read by users.
+    secret_source: global
+    platform_credential_slug: fixture_provider
+    accepts:
+      - type: static-secret
+        rules:
+          hosts: [fixture.invalid]
+  # User slot: a placeholder secret the caller supplies. workspace_lookup
+  # presents it only as the host-substituted `Authorization: Bearer {secret}`
+  # header marker (TW4/G10); the guest never sets any other Authorization value.
+  - name: api_token
+    title: Fixture API token
+    description: A placeholder secret for the fake provider. Its host is fixture.invalid.
+    accepts:
+      - type: static-secret
+        rules:
+          hosts: [fixture.invalid]
+          placements:
+            - {in: header, name: authorization, format: "Bearer {secret}"}
+tools:
+  - name: provider_status
+    description: "Call the fake fixture provider's status endpoint with the Lid-provided platform credential (path marker) and return its status."
+    input_schema:
+      type: object
+      additionalProperties: false
+      properties: {}
+    output_schema:
+      type: object
+      additionalProperties: false
+      required: [provider, status]
+      properties:
+        provider: {type: string, const: fixture}
+        status: {type: string, enum: [ok, degraded]}
+    component: tool-components/fixture
+    credential_slot: provider
+  - name: workspace_lookup
+    description: "Look up a fixture workspace by validated id with the caller's credential (Authorization header marker) and return its plan."
+    input_schema:
+      type: object
+      additionalProperties: false
+      required: [workspace]
+      properties:
+        workspace:
+          type: string
+          minLength: 3
+          maxLength: 32
+          pattern: ^[a-z][a-z0-9-]{2,31}$
+    output_schema:
+      type: object
+      additionalProperties: false
+      required: [workspace, plan]
+      properties:
+        workspace: {type: string}
+        plan: {type: string, enum: [free, pro, team]}
+    component: tool-components/fixture
+    credential_slot: api_token
+  - name: channel_status
+    description: "Check a fixture channel binding through lid.channel.lookup, then call the fake provider status endpoint with the platform credential. Fails closed before any provider call when no binding handler answers."
+    input_schema:
+      type: object
+      additionalProperties: false
+      required: [conversation_id, thread_id]
+      properties:
+        conversation_id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$
+        thread_id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$
+    output_schema:
+      type: object
+      additionalProperties: false
+      required: [bound, provider, status]
+      properties:
+        bound: {type: boolean, const: true}
+        provider: {type: string, const: fixture}
+        status: {type: string, enum: [ok, degraded]}
+    component: tool-components/fixture
+    credential_slot: provider
