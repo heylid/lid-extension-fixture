@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, epic-285-wasmtools, epic-285-hosted-tools-fixture]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: fmt, clippy, build, tests, consistency
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # rust-toolchain.toml pins the toolchain, its components and the wasm target.
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+
+      - name: cargo clippy
+        run: |
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo clippy --target wasm32-unknown-unknown -p lid-fixture-tool --locked -- -D warnings
+
+      - name: Vendored WIT matches lid-extensions
+        run: scripts/check-wit.sh epic-285-wasmtools
+
+      - name: Build the component
+        run: scripts/build.sh
+
+      - name: cargo test (guest logic + consistency mutations)
+        run: cargo test --workspace --locked
+
+      - name: Manifest <-> metadata consistency (built wasm)
+        run: scripts/check-consistency.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: components
+          path: dist/
+
+  reproducible:
+    name: two builds, same sha256
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      # No cache: each build starts from nothing.
+      - run: scripts/repro.sh
