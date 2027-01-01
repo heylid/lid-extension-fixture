@@ -25,10 +25,6 @@ jobs:
       - name: Toolchain
         run: rustup show active-toolchain || rustup toolchain install
 
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af537290475d4af4b0fab8f12e0 # v4.6.2
-        with:
-          shared-key: fixture-tools
-
       - name: cargo fmt
         run: cargo fmt --all --check
 
