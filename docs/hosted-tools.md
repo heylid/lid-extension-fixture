@@ -50,7 +50,7 @@ or second-order fetches.
 |---|---|---|---|
 | `provider_status` | `provider` (global) | 1 http | `GET https://fixture.invalid/bot{secret}/status` — segment is the constant `bot` + literal `{secret}` marker, no argument text (G14). No headers, no body. |
 | `workspace_lookup` | `api_token` (user) | 1 http | `GET https://fixture.invalid/workspaces/<workspace>` where `<workspace>` matches `^[a-z][a-z0-9-]{2,31}$`, re-validated in the guest and percent-encoded as one segment (G3). Headers: exactly `Authorization: Bearer {secret}` (G9/G13). |
-| `channel_status` | `provider` (global) | 1 `lid-call` + 1 http | Step 1: `lid.channel.lookup` with `{by:"conversation", provider:"fixture", conversation_id, thread_id}` (G22/G23). Step 2, only if the lookup proves `bound:true` (and a named `session_id` matches the context copy, G24): the same `GET /bot{secret}/status` as `provider_status`. |
+| `channel_status` | `provider` (global) | 1 `lid-call` + 1 http | Step 1: `lid.channel.lookup` with `{by:"conversation", provider:"fixture", conversation_id, thread_id}` (G22/G23). Step 2, only if the lookup proves `bound:true` **and** a `session_id` that is present and equals the context copy's session (session proof is REQUIRED, G24 — absent or mismatched proof never reaches the provider): the same `GET /bot{secret}/status` as `provider_status`. |
 
 Arguments: `provider_status` `{}`; `workspace_lookup`
 `{workspace}` (required); `channel_status` `{conversation_id, thread_id}`
@@ -85,7 +85,9 @@ closed, so on preview `channel_status` returns `lid_unavailable` and
 makes **no** provider call. #297 should assert exactly that (and that
 the global credential was not spent), and use `provider_status` /
 `workspace_lookup` for its http success + redaction proofs. The fake
-lookup contract (`{"bound":bool,"session_id"?:string}`) is this
+lookup contract (`{"bound":bool,"session_id":string}` — session proof
+required: bound-without-session and bound-with-wrong-session both
+fail closed as `channel_unbound` before any provider call) is this
 fixture's; #283 owns the real shape and a pin bump tracks any change.
 
 ## Consistency check

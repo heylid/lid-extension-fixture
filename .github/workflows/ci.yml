@@ -33,6 +33,9 @@ jobs:
           cargo clippy --workspace --all-targets --locked -- -D warnings
           cargo clippy --target wasm32-unknown-unknown -p lid-fixture-tool --locked -- -D warnings
 
+      - name: Vendored WIT matches lid-extensions
+        run: scripts/check-wit.sh epic-285-wasmtools
+
       - name: Build the component
         run: scripts/build.sh
 

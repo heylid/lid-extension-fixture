@@ -414,9 +414,14 @@ fn channel_status(host: &mut impl Host, arguments: &str, context: &str) -> Resul
         .lid_call("lid.channel.lookup", &lid_args)
         .map_err(|_| ERR_LID_UNAVAILABLE.to_string())?;
     host.log("channel_status lid_lookup=answered");
-    // G24: honour the binding answer. The fixture contract with the fake
-    // handler is `{"bound": bool, "session_id"?: string}`: bound must be
-    // true, and a named session must match the context copy's session.
+    // G24: honour the binding answer, with REQUIRED session proof. The
+    // fixture contract with the fake handler is
+    // `{"bound": bool, "session_id": string}`: bound must be true AND
+    // session_id must be present and equal the context copy's session.
+    // Absent, non-string, or mismatched proof fails closed with
+    // `channel_unbound` (the same code as an unbound lookup: in both
+    // cases there is no proven binding for this session, and the guest
+    // must not spend the credential on a guess).
     let value: Value = serde_json::from_str(&raw).map_err(|_| ERR_LID_REFUSED.to_string())?;
     if value.as_object().is_none() {
         return Err(ERR_LID_REFUSED.to_string());
@@ -426,11 +431,12 @@ fn channel_status(host: &mut impl Host, arguments: &str, context: &str) -> Resul
         Some(Value::Bool(false)) => return Err(ERR_CHANNEL_UNBOUND.to_string()),
         _ => return Err(ERR_LID_REFUSED.to_string()),
     }
-    if let Some(named) = value.get("session_id") {
-        let named = named.as_str().ok_or_else(|| ERR_LID_REFUSED.to_string())?;
-        if context_session_id(context).as_deref() != Some(named) {
-            return Err(ERR_CHANNEL_UNBOUND.to_string());
-        }
+    let named = value
+        .get("session_id")
+        .and_then(Value::as_str)
+        .ok_or_else(|| ERR_CHANNEL_UNBOUND.to_string())?;
+    if context_session_id(context).as_deref() != Some(named) {
+        return Err(ERR_CHANNEL_UNBOUND.to_string());
     }
 
     // Step 2: only now spend the bound (global) credential (G23).
@@ -746,8 +752,10 @@ mod tests {
 
     #[test]
     fn channel_status_fails_closed_before_http() {
-        // G23/G24/G28: unavailable, unbound, mismatched-session, and
-        // malformed lookups all stop before the provider call.
+        // G23/G24/G28: unavailable, unbound, missing-session-proof,
+        // mismatched-session, and malformed lookups all stop before the
+        // provider call. Session proof is REQUIRED (reviewer fix round):
+        // bound:true alone never spends the credential.
         let cases: Vec<(Fake, &str)> = vec![
             (
                 Fake {
@@ -757,7 +765,15 @@ mod tests {
                 ERR_LID_UNAVAILABLE,
             ),
             (Fake::lid_ok(r#"{"bound":false}"#), ERR_CHANNEL_UNBOUND),
+            // bound:true with NO session_id: refused, zero http (pinned).
+            (Fake::lid_ok(r#"{"bound":true}"#), ERR_CHANNEL_UNBOUND),
+            // bound:true with a non-string session_id: refused too.
             (
+                Fake::lid_ok(r#"{"bound":true,"session_id":7}"#),
+                ERR_CHANNEL_UNBOUND,
+            ),
+            (
+                // bound:true with the WRONG session: refused, zero http (pinned).
                 Fake::lid_ok(r#"{"bound":true,"session_id":"sess-2"}"#),
                 ERR_CHANNEL_UNBOUND,
             ),
